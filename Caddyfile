@@ -1,0 +1,16 @@
+# Optional: uncomment and set an email for Let's Encrypt expiry notices
+# {
+# 	email you@example.com
+# }
+
+traviswylie.co.nz {
+	reverse_proxy blazor-portfolio:5000
+}
+
+react.traviswylie.co.nz {
+	reverse_proxy react-frontend:3000
+}
+
+# Sites from other compose projects. Put one <name>.caddy file per site in
+# /opt/caddy/sites on the server; their containers must join the "proxy" network.
+import /etc/caddy/sites/*.caddy

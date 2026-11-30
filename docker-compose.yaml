@@ -1,10 +1,29 @@
 services:
+  caddy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - /opt/caddy/sites:/etc/caddy/sites:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - default
+      - proxy
+    depends_on:
+      - blazor-portfolio
+      - react-frontend
+    restart: unless-stopped
+
   blazor-portfolio:
     build:
       context: .
       dockerfile: blazor.dockerfile
-    ports:
-      - "5000:5000"
+    expose:
+      - "5000"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
@@ -13,8 +32,8 @@ services:
     build:
       context: .
       dockerfile: frontend.dockerfile
-    ports:
-      - "3000:3000"
+    expose:
+      - "3000"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:
@@ -30,3 +49,11 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  proxy:
+    external: true
